@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Math Jeopardy – Tournament Edition</title>
+
+<style>
+body {
+    margin:0;
+    font-family:"Segoe UI", Arial, sans-serif;
+    background:linear-gradient(135deg,#0b3d91,#001f4d);
+    color:white;
+    text-align:center;
+}
+
+h1 {
+    margin-top:20px;
+    font-size:42px;
+}
+
+#scoreBoard {
+    font-size:22px;
+    margin-bottom:10px;
+}
+
+#board {
+    display:grid;
+    grid-template-columns: repeat(4,1fr);
+    gap:10px;
+    padding:20px;
+    max-width:1200px;
+    margin:auto;
+}
+
+.category {
+    background:#001433;
+    padding:15px;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.tile {
+    background:#0057b7;
+    padding:30px 10px;
+    font-size:26px;
+    cursor:pointer;
+    border-radius:8px;
+    transition:0.3s;
+}
+
+.tile:hover {
+    background:#0080ff;
+    transform:scale(1.05);
+}
+
+.used {
+    background:#222 !important;
+    cursor:default;
+}
+
+.dailyReveal {
+    background:gold !important;
+    color:black !important;
+    font-weight:bold;
+}
+
+#modal {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.9);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+#modalContent {
+    background:white;
+    color:#1f2d3d;
+    width:85%;
+    max-width:900px;
+    padding:40px;
+    border-radius:12px;
+    text-align:left;
+}
+
+.choice {
+    background:#e8f1ff;
+    padding:12px;
+    margin:10px 0;
+    border-radius:6px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.choice:hover { background:#cce0ff; }
+
+.correct { background:#c8f7c5 !important; }
+.incorrect { background:#ffcccc !important; }
+
+#host {
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#111;
+    padding:15px;
+    font-size:18px;
+}
+
+button {
+    padding:10px 20px;
+    border:none;
+    background:#0b3d91;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📐 Math Jeopardy</h1>
+<div id="scoreBoard">Score: $<span id="score">0</span></div>
+
+<div id="board"></div>
+
+<div id="modal">
+<div id="modalContent">
+<h2 id="questionTitle"></h2>
+<p id="questionText"></p>
+<div id="choices"></div>
+<button onclick="closeModal()">Return to Board</button>
+</div>
+</div>
+
+<div id="host">🎤 Host: Welcome to the Math Championship!</div>
+
+<script>
+
+let score = 0;
+
+/* Hidden Daily Double */
+let dailyDouble = {
+    category: 1,
+    points: 400
+};
+
+const categories = [
+"Ratios",
+"Proportions",
+"Geometry",
+"Multi-Step Problems"
+];
+
+const dollarValues = [100,200,300,400,500];
+
+const questions = [];
+
+function addQuestion(category, points, title, text, choices, correct, explanation){
+questions.push({category, points, title, text, choices, correct, explanation});
+}
+
+/* =========================
+   RATIOS
+========================= */
+
+addQuestion(0,100,"Ratios $100",
+"What is the ratio of 6 to 9 in simplest form?",
+["6:9","2:3","3:2","9:6"],
+1,"Divide both by 3.");
+
+addQuestion(0,200,"Ratios $200",
+"A class has 8 boys and 12 girls. Ratio of boys to girls?",
+["2:3","3:2","8:12","4:6"],
+0,"Simplify 8:12 to 2:3.");
+
+addQuestion(0,300,"Ratios $300",
+"If 3 notebooks cost $6, what is the unit rate?",
+["$1 per notebook","$2 per notebook","$3 per notebook","$6 per notebook"],
+1,"6 ÷ 3 = 2.");
+
+addQuestion(0,400,"Ratios $400",
+"Ratio of red to blue marbles is 5:7. Total marbles?",
+["12","35","2","7"],
+0,"5+7 = 12 total parts.");
+
+addQuestion(0,500,"Ratios $500",
+"A map scale is 1:50. If a building is 2 cm on map, real length?",
+["100 cm","50 cm","52 cm","25 cm"],
+0,"2 × 50 = 100.");
+
+/* =========================
+   PROPORTIONS
+========================= */
+
+addQuestion(1,100,"Proportions $100",
+"2/3 = x/9. Solve for x.",
+["6","3","12","9"],
+0,"Cross multiply.");
+
+addQuestion(1,200,"Proportions $200",
+"If 4 pens cost $8, how much do 10 pens cost?",
+["$16","$20","$18","$12"],
+1,"Unit rate = 2; 10×2.");
+
+addQuestion(1,300,"Proportions $300",
+"5/8 = x/16. Solve.",
+["10","8","16","6"],
+0,"Cross multiply.");
+
+addQuestion(1,400,"Proportions $400",
+"A car travels 150 miles in 3 hours. At same rate, 5 hours?",
+["200","250","300","225"],
+1,"50 mph × 5.");
+
+addQuestion(1,500,"Proportions $500",
+"7/x = 21/9. Solve for x.",
+["3","9","21","27"],
+0,"Cross multiply → 63 = 21x.");
+
+/* =========================
+   GEOMETRY
+========================= */
+
+addQuestion(2,100,"Geometry $100",
+"Area of rectangle 5×4?",
+["20","9","10","25"],
+0,"5×4.");
+
+addQuestion(2,200,"Geometry $200",
+"Perimeter of square with side 6?",
+["24","12","36","18"],
+0,"4×6.");
+
+addQuestion(2,300,"Geometry $300",
+"Triangle angles: 50° and 60°. Third angle?",
+["70°","80°","90°","60°"],
+0,"180−110.");
+
+addQuestion(2,400,"Geometry $400",
+"Area of triangle base 10 height 6?",
+["30","60","16","20"],
+0,"½×10×6.");
+
+addQuestion(2,500,"Geometry $500",
+"Volume of rectangular prism 3×4×5?",
+["60","12","20","15"],
+0,"Multiply all three.");
+
+/* =========================
+   MULTI STEP
+========================= */
+
+addQuestion(3,100,"Multi-Step $100",
+"A shirt costs $20 with 25% discount. Final price?",
+["$15","$5","$18","$25"],
+0,"25% of 20 is 5.");
+
+addQuestion(3,200,"Multi-Step $200",
+"A recipe needs 2 cups for 4 people. How many for 10?",
+["5","4","6","8"],
+0,"Scale proportion.");
+
+addQuestion(3,300,"Multi-Step $300",
+"A triangle has base 8 and height 5. Area?",
+["20","40","13","30"],
+0,"½×8×5.");
+
+addQuestion(3,400,"Multi-Step $400",
+"Rectangle length doubled, width same. Area change?",
+["Doubles","Stays same","Triples","Halves"],
+0,"Area = L×W.");
+
+addQuestion(3,500,"Multi-Step $500",
+"A 20% tax is added to $50. Final price?",
+["$60","$55","$70","$65"],
+0,"20% of 50 is 10.");
+
+/* =========================
+   BUILD BOARD
+========================= */
+
+let board=document.getElementById("board");
+
+categories.forEach(cat=>{
+let div=document.createElement("div");
+div.className="category";
+div.innerText=cat;
+board.appendChild(div);
+});
+
+dollarValues.forEach(points=>{
+categories.forEach((cat,i)=>{
+let q=questions.find(q=>q.category===i && q.points===points);
+let tile=document.createElement("div");
+tile.className="tile";
+tile.innerText="$"+points;
+tile.onclick=()=>openQuestion(q,tile);
+board.appendChild(tile);
+});
+});
+
+/* =========================
+   GAME LOGIC
+========================= */
+
+function openQuestion(q,tile){
+
+if(tile.classList.contains("used")) return;
+tile.classList.add("used");
+
+document.getElementById("modal").style.display="flex";
+document.getElementById("questionTitle").innerText=q.title;
+document.getElementById("questionText").innerText=q.text;
+
+let choicesDiv=document.getElementById("choices");
+choicesDiv.innerHTML="";
+
+/* Daily Double Reveal */
+if(q.category===dailyDouble.category && q.points===dailyDouble.points){
+updateHost("🎉 DAILY DOUBLE!!! You control the board!");
+tile.classList.add("dailyReveal");
+}
+
+q.choices.forEach((choice,index)=>{
+let div=document.createElement("div");
+div.className="choice";
+div.innerText=choice;
+
+div.onclick=()=>{
+if(index===q.correct){
+div.classList.add("correct");
+score+=q.points;
+updateHost("🎤 Correct! "+q.explanation);
+}else{
+div.classList.add("incorrect");
+score-=q.points;
+updateHost("🎤 Not quite. "+q.explanation);
+}
+document.getElementById("score").innerText=score;
+};
+choicesDiv.appendChild(div);
+});
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+updateHost("🎤 Choose your next challenge wisely!");
+}
+
+function updateHost(text){
+document.getElementById("host").innerText=text;
+}
+
+</script>
+</body>
+</html>
